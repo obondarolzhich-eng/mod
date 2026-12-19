@@ -4,8 +4,7 @@ import com.google.gson.JsonObject;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.client.option.GameOptions;
-import net.minecraft.client.option.GraphicsMode;
-import net.minecraft.client.option.ParticlesMode;
+import net.minecraft.client.option.SimpleOption;
 
 /** Включает облегчённые настройки графики и возвращает старые при выключении. */
 public final class FpsBoost {
@@ -36,6 +35,19 @@ public final class FpsBoost {
         return sb.toString();
     }
 
+    /** Ставит значение enum-настройки по имени константы, не зная названия самого enum. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void setEnum(SimpleOption opt, String name) {
+        Object cur = opt.getValue();
+        if (!(cur instanceof Enum)) return;
+        for (Object c : ((Enum) cur).getDeclaringClass().getEnumConstants()) {
+            if (((Enum) c).name().equals(name)) {
+                opt.setValue(c);
+                return;
+            }
+        }
+    }
+
     private static void backup(GameOptions o) {
         JsonObject j = new JsonObject();
         j.addProperty("view", o.getViewDistance().getValue());
@@ -44,7 +56,6 @@ public final class FpsBoost {
         j.addProperty("shadows", o.getEntityShadows().getValue());
         j.addProperty("particles", o.getParticles().getValue().name());
         j.addProperty("clouds", o.getCloudRenderMode().getValue().name());
-        j.addProperty("graphics", o.getGraphicsMode().getValue().name());
         j.addProperty("biome", o.getBiomeBlendRadius().getValue());
         j.addProperty("mip", o.getMipmapLevels().getValue());
         j.addProperty("ao", o.getAo().getValue());
@@ -62,9 +73,8 @@ public final class FpsBoost {
         int view = f.getInt("Render distance");
         o.getViewDistance().setValue(view);
         o.getSimulationDistance().setValue(Math.min(view, Config.fpsBackup.get("sim").getAsInt()));
-        if (f.getBool("Fast graphics")) o.getGraphicsMode().setValue(GraphicsMode.FAST);
         if (f.getBool("No clouds")) o.getCloudRenderMode().setValue(CloudRenderMode.OFF);
-        if (f.getBool("Minimal particles")) o.getParticles().setValue(ParticlesMode.MINIMAL);
+        if (f.getBool("Minimal particles")) setEnum(o.getParticles(), "MINIMAL");
         if (f.getBool("No entity shadows")) o.getEntityShadows().setValue(false);
         if (f.getBool("Low quality tweaks")) {
             o.getBiomeBlendRadius().setValue(0);
@@ -87,9 +97,8 @@ public final class FpsBoost {
             o.getSimulationDistance().setValue(j.get("sim").getAsInt());
             o.getEntityDistanceScaling().setValue(j.get("entityDist").getAsDouble());
             o.getEntityShadows().setValue(j.get("shadows").getAsBoolean());
-            o.getParticles().setValue(ParticlesMode.valueOf(j.get("particles").getAsString()));
+            setEnum(o.getParticles(), j.get("particles").getAsString());
             o.getCloudRenderMode().setValue(CloudRenderMode.valueOf(j.get("clouds").getAsString()));
-            o.getGraphicsMode().setValue(GraphicsMode.valueOf(j.get("graphics").getAsString()));
             o.getBiomeBlendRadius().setValue(j.get("biome").getAsInt());
             o.getMipmapLevels().setValue(j.get("mip").getAsInt());
             o.getAo().setValue(j.get("ao").getAsBoolean());
