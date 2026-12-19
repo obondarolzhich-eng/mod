@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "healvisuals",
+  "version": "${version}",
+  "name": "HealVisuals",
+  "description": "Visual client mod: Right Shift menu, FPS Boost, jump circles, trails, hit particles, burn-to-ash kill effect, keystrokes and potions HUD.",
+  "authors": ["HealVisuals"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.healvisuals.HealVisuals"]
+  },
+  "mixins": ["healvisuals.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "sodium": "*"
+  }
+}
