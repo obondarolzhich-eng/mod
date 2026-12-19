@@ -37,7 +37,7 @@ public final class Features {
     public static final Feature FPS = add(new Feature("FPS Boost", "Performance",
             "Lowers heavy graphics options to raise FPS. Your old settings are restored when you turn it off.")
             .num("Render distance", 8, 4, 16, 1)
-            .bool("Fast graphics", true).bool("No clouds", true).bool("Minimal particles", true)
+            .bool("No clouds", true).bool("Minimal particles", true)
             .bool("No entity shadows", true).bool("Low quality tweaks", true).bool("Unlimited FPS", true));
 
     private static Feature add(Feature f) {
